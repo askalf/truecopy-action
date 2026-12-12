@@ -62,7 +62,7 @@ inputs:
       of v0.9.0 or later installs from the signed release tarball; anything else
       falls back to a git install, which npm v12 blocks by default.
 
-      Default is v0.10.4, not v0.10.0, and the difference is load-bearing:
+      Default is v0.10.6, not v0.10.0, and the difference is load-bearing:
       truecopy 0.10.0 still declares `@askalf/redstamp` as a GIT dependency, so
       installing it from a tarball only moves the git dep one level down and npm
       v12 still refuses. 0.10.1 pins redstamp to its signed release tarball
@@ -74,8 +74,11 @@ inputs:
       (askalf/redstamp#124). A `verify`/`scan` run through this action on an
       older ref can miss a skill or MCP server using that evasion shape. 0.10.4
       fixes concurrent pins failing with EPERM on Windows (askalf/truecopy#197).
+      0.10.5 prints the version for `--version`, and a lock file in a read-only
+      directory fails at once with the real error instead of spinning for 10 s.
+      0.10.6 changes no code.
     required: false
-    default: 'v0.10.4'
+    default: 'v0.10.6'
   verify-attestation:
     description: >-
       Verify the release tarball's Sigstore attestation (`gh attestation verify
