@@ -96,7 +96,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Pin the fixture WITHOUT signing
-        run: npx -y github:askalf/truecopy#v0.10.4 add fixtures/clean-mcp.json --lock "$RUNNER_TEMP/truecopy.lock"
+        run: npx -y github:askalf/truecopy#v0.10.6 add fixtures/clean-mcp.json --lock "$RUNNER_TEMP/truecopy.lock"
       - name: Verify with require-signed (expected to fail)
         id: verify
         continue-on-error: true
@@ -148,11 +148,11 @@ jobs:
           "
           CANON_SIGNING_KEY="$(cat "$RUNNER_TEMP/key.b64")"
           export CANON_SIGNING_KEY
-          npx -y github:askalf/truecopy#v0.10.4 add fixtures/clean-mcp.json --sign --lock "$RUNNER_TEMP/truecopy.lock"
+          npx -y github:askalf/truecopy#v0.10.6 add fixtures/clean-mcp.json --sign --lock "$RUNNER_TEMP/truecopy.lock"
           # `trust add` has no --trust flag: --repo writes ./truecopy.trust in
           # the CWD, so run it from RUNNER_TEMP to land the file where the
           # verify step's `trust:` input points.
-          (cd "$RUNNER_TEMP" && npx -y github:askalf/truecopy#v0.10.4 trust add "$RUNNER_TEMP/pub.pem" --name ci-throwaway --repo)
+          (cd "$RUNNER_TEMP" && npx -y github:askalf/truecopy#v0.10.6 trust add "$RUNNER_TEMP/pub.pem" --name ci-throwaway --repo)
       - name: Verify with require-signed
         uses: ./
         with:

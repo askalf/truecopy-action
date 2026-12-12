@@ -6,6 +6,15 @@ an airtight supply chain.
 
 ## [Unreleased]
 
+## [1.1.3] - 2026-12-12
+
+### Changed
+- **Default `truecopy-ref` moved `v0.10.4` to `v0.10.6`.** 0.10.5 makes
+  `truecopy --version` print the version, and a lock file in a read-only
+  directory now fails at once with the real `EACCES` or `EPERM` error instead
+  of spinning a CPU core for 10 s and blaming another truecopy process.
+  0.10.6 changes no code. Both install from their signed release tarballs.
+
 ## [1.1.2] - 2026-09-27
 
 ### Fixed
