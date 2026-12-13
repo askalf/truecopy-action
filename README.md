@@ -95,7 +95,7 @@ truecopy is installed into `$RUNNER_TEMP/truecopy-action`, not npm's global pref
 
 ## The agent-security stack
 
-Three composable layers, one defense: **[redstamp](https://github.com/askalf/redstamp)** contains the call · **[truecopy](https://github.com/askalf/truecopy)** vets the tool *(this action puts it in CI)* · **[plumbline](https://github.com/askalf/plumbline)** watches the whole trajectory.
+Two composable layers, one defense: **[redstamp](https://github.com/askalf/redstamp)** contains the call · **[truecopy](https://github.com/askalf/truecopy)** vets the tool *(this action puts it in CI)*.
 
 ---
 Part of **[Own Your Stack](https://github.com/askalf)**: own your AI infrastructure instead of renting it. Built by Thomas Sprayberry.
