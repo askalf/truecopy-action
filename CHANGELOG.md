@@ -6,6 +6,12 @@ an airtight supply chain.
 
 ## [Unreleased]
 
+### Fixed
+- **An input with a line break cannot issue workflow commands.** When the
+  action refuses `mcp`, `mcp-strict`, `command` or `truecopy-ref`, its error
+  names the value it got. The runner read a second line of that value as a
+  command of its own. The value is now escaped.
+
 ## [1.2.0] - 2026-12-26
 
 ### Added
