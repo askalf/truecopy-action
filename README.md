@@ -31,6 +31,33 @@ jobs:
 
 Exit 1 (a failed check on the PR) if any pinned skill **drifted** (bytes changed since you vetted it), **turned poisonous** (same bytes, newer detection), or is **signed by a key you don't trust**. Every failure names the skill and the changed tools/files, on the job log and the run's summary page.
 
+## Hold the live MCP servers to their pins
+
+A plain `verify` compares the files in your repo with the lock. It cannot see an MCP server that changed upstream. With `mcp: true` the action also starts each server pinned in `.mcp.json` and compares what it serves now with its pin:
+
+```yaml
+name: truecopy-live
+on:
+  schedule: [{ cron: '17 6 * * *' }]
+permissions:
+  contents: read
+jobs:
+  mcp:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false   # the servers' code must not reach the checkout token
+      - uses: askalf/truecopy-action@v1
+        with:
+          mcp: true
+          mcp-strict: true   # also fail a server nobody pinned
+```
+
+Pin the servers first with `truecopy add --mcp` and commit `truecopy.lock` with `.truecopy/mcp/`. The build fails when a tool or the server's `instructions` changed, or when the config no longer launches the server the way it was pinned. A server that is not pinned is never started.
+
+This runs the servers' own code on the runner, so give it a job of its own that holds no secrets. A pull request can rewrite the config, the manifest and the lock together, and then the check starts what the pull request says. Against that you need signed pins, `require-signed: true` and a `trust` file from outside the checkout. While `CANON_SIGNING_KEY` is in the job's environment truecopy starts nothing and the step fails: sign in a separate job. [truecopy's MCP guide](https://github.com/askalf/truecopy/blob/v0.11.0/docs/mcp.md) has the details.
+
 ## Poison-scan without a lock
 
 ```yaml
@@ -68,8 +95,11 @@ truecopy stays offline by design: your workflow fetches the clone, truecopy scan
 | `lock` | *(auto)* | lockfile path; empty auto-resolves `truecopy.lock`, then `canon.lock` (pre-rename) |
 | `trust` | none | a `truecopy.trust` file for publisher-signature verification |
 | `require-signed` | `false` | for `verify`: also fail any pinned entry without a valid signature from a trusted key (truecopy's `--require-signed`) |
+| `mcp` | `false` | for `verify`: also start each MCP server pinned in the client config and hold what it serves to the lock. Needs truecopy `v0.11.0` or later; the action refuses an older one, which would ignore the flag and pass |
+| `mcp-config` | `.mcp.json` | for `mcp`: the client config to read, such as `.cursor/mcp.json` or `.vscode/mcp.json` |
+| `mcp-strict` | `false` | for `mcp`: also fail a server that is in the config and not in the lock |
 | `working-directory` | `.` | where to run truecopy |
-| `truecopy-ref` | `v0.10.6` | ref of `askalf/truecopy` to install: **pin a tag or SHA, don't float a branch**. A release tag ≥ `v0.9.0` installs from the signed release tarball; anything else falls back to a git install. `v0.10.1` was the first release that is git-dep-free *transitively*; 0.10.0 still git-deps redstamp. `v0.10.3` carries redstamp forward to 0.7.5, closing a proven PowerShell array-form bypass of its black gate (redstamp#124) |
+| `truecopy-ref` | `v0.11.0` | ref of `askalf/truecopy` to install: **pin a tag or SHA, don't float a branch**. A release tag ≥ `v0.9.0` installs from the signed release tarball; anything else falls back to a git install. `v0.10.1` was the first release that is git-dep-free *transitively*; 0.10.0 still git-deps redstamp. `v0.10.3` carries redstamp forward to 0.7.5, closing a proven PowerShell array-form bypass of its black gate (redstamp#124) |
 | `verify-attestation` | `false` | verify the tarball's Sigstore attestation (`gh attestation verify --owner askalf`) before installing |
 
 ## Outputs

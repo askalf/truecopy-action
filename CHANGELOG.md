@@ -6,6 +6,31 @@ an airtight supply chain.
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-26
+
+### Added
+- **`mcp: true` holds live MCP servers to their pins.** With `command: verify`
+  the action also starts each server pinned in the client config and fails the
+  build when its tools, its `instructions` or its launch line changed since the
+  pin (truecopy's `verify --mcp`). `mcp-config` names a config other than
+  `.mcp.json`, and `mcp-strict` also fails a server nobody pinned. It runs the
+  servers' code on the runner, so use it in a job that holds no secrets.
+  truecopy before 0.11.0 ignores the flag and reports a clean verify, so the
+  action refuses `mcp` on an older `truecopy-ref`.
+
+### Changed
+- **Default `truecopy-ref` moved `v0.10.6` to `v0.11.0`.** `verify` now also
+  checks an MCP pin's per-tool hashes, and the entry's kind, against the pinned
+  manifest: a lock edited to vouch for a different tool used to pass and is now
+  `drifted`. `scan` reads a manifest's `instructions` as text, so an injection
+  wrapped over two lines is now `flagged`.
+
+### Security
+- **Text from a checked manifest or server cannot issue workflow commands.**
+  truecopy prints tool names as they are, line breaks included, so a name could
+  put `::error::` or another command at the start of a log line. The runner now
+  reads no commands while truecopy's output is printed.
+
 ## [1.1.3] - 2026-12-12
 
 ### Changed
