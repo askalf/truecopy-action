@@ -243,11 +243,13 @@ runs:
         TRUECOPY_VERSION: ${{ steps.install.outputs.version }}
         TRUECOPY_BIN: ${{ steps.install.outputs.bin }}
       run: |
-        # Anything but true or false would leave the live check off without a word.
+        # Anything but true or false would leave the live check off without a
+        # word. An omitted input arrives as 'false', so an empty value is an
+        # expression that resolved to nothing, such as an unset variable.
         for value in "$TRUECOPY_MCP" "$TRUECOPY_MCP_STRICT"; do
           case "$value" in
-            true|false|'') ;;
-            *) echo "::error::'mcp' and 'mcp-strict' take true or false"; exit 2 ;;
+            true|false) ;;
+            *) echo "::error::'mcp' and 'mcp-strict' take true or false (got '${value}')"; exit 2 ;;
           esac
         done
 

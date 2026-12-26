@@ -251,6 +251,50 @@ jobs:
             *) echo "expected 'drifted' and the changed tool in the report: $REPORT" >&2; exit 1 ;;
           esac
 
+  mcp-live-config-forwarded:
+    name: "verify --mcp: mcp-config reads the named client config"
+    # Our own code (pushes, same-repo PRs, schedules, dispatches) runs on truecopy-action-exec, the
+    # non-root one-job runners on our host, so GitHub's hosted
+    # queue going down does not hold our PRs. A fork's PR and a Dependabot PR run code nobody
+    # here wrote, so they stay on GitHub's runners.
+    # A fork repository has no truecopy-action-exec runners, so every run there stays on GitHub's runners too.
+    runs-on: ${{ (github.repository != 'askalf/truecopy-action' || github.event.pull_request && (github.event.pull_request.head.repo.full_name != github.repository || github.event.pull_request.user.login == 'dependabot[bot]')) && 'ubuntu-latest' || fromJSON('["self-hosted","truecopy-action-exec"]') }}
+    timeout-minutes: 10
+    steps:
+      - uses: askalf/ci/actions/checkout-with-retry@3a67cd68a229a72aafad50c78cdb6b44259b7605 # main 2026-12-21, askalf/ci#322
+        with:
+          persist-credentials: false
+      # The config is moved away from .mcp.json after pinning, so the server
+      # starts only when the action passes mcp-config on to truecopy.
+      - name: Pin the stub server, then move its config to .cursor/mcp.json
+        run: |
+          node fixtures/write-stub-config.mjs "$RUNNER_TEMP/live"
+          cd "$RUNNER_TEMP/live"
+          npx -y github:askalf/truecopy#v0.11.0 add --mcp
+          rm -f started
+          mkdir -p .cursor
+          mv .mcp.json .cursor/mcp.json
+      - name: Verify via the action
+        id: verify
+        uses: ./
+        with:
+          command: verify
+          mcp: 'true'
+          mcp-config: .cursor/mcp.json
+          working-directory: ${{ runner.temp }}/live
+      - name: Assert the server from the named config was started
+        env:
+          REPORT: ${{ steps.verify.outputs.report }}
+        run: |
+          if [ ! -e "$RUNNER_TEMP/live/started" ]; then
+            echo "expected the action to start the server named in .cursor/mcp.json" >&2
+            exit 1
+          fi
+          case "$REPORT" in
+            *"live servers match their pins"*) echo "the named config was read" ;;
+            *) echo "expected the live check in the report: $REPORT" >&2; exit 1 ;;
+          esac
+
   mcp-unpinned-strict-blocks:
     name: "verify --mcp: mcp-strict fails a server that is not pinned"
     # Our own code (pushes, same-repo PRs, schedules, dispatches) runs on truecopy-action-exec, the
