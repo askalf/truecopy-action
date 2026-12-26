@@ -137,6 +137,8 @@ runs:
 
         # An input as it goes into a ::error:: line: escaped the way the runner
         # reads it back, so a line break in it cannot start another command.
+        # xpg_echo off, or echo makes a line break of a backslash and an n.
+        shopt -u xpg_echo
         esc() {
           local s=$1 pct='%' cr=$'\r' nl=$'\n'
           s=${s//$pct/%25}
@@ -254,6 +256,8 @@ runs:
       run: |
         # An input as it goes into a ::error:: line: escaped the way the runner
         # reads it back, so a line break in it cannot start another command.
+        # xpg_echo off, or echo makes a line break of a backslash and an n.
+        shopt -u xpg_echo
         esc() {
           local s=$1 pct='%' cr=$'\r' nl=$'\n'
           s=${s//$pct/%25}
