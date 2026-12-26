@@ -18,6 +18,8 @@ This repo is a **composite GitHub Action** — `action.yml` plus a thin runner
 that invokes the `truecopy` CLI (pinned by version via `npx`). There is no build
 step and no local test harness; the action is exercised end-to-end by the
 `ci.yml` workflow, which runs it against the fixtures in `fixtures/`.
+One check runs locally as well: `node test/escaped-errors.test.mjs`, for how the
+action prints an input it refuses.
 
 ```bash
 git clone https://github.com/askalf/truecopy-action.git

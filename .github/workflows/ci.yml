@@ -534,6 +534,23 @@ jobs:
             *) echo "report output was cut short or replaced: $REPORT" >&2; exit 1 ;;
           esac
 
+  refused-input-stays-one-line:
+    name: "errors: a refused input cannot start a workflow command"
+    # Our own code (pushes, same-repo PRs, schedules, dispatches) runs on truecopy-action-exec, the
+    # non-root one-job runners on our host, so GitHub's hosted
+    # queue going down does not hold our PRs. A fork's PR and a Dependabot PR run code nobody
+    # here wrote, so they stay on GitHub's runners.
+    # A fork repository has no truecopy-action-exec runners, so every run there stays on GitHub's runners too.
+    runs-on: ${{ (github.repository != 'askalf/truecopy-action' || github.event.pull_request && (github.event.pull_request.head.repo.full_name != github.repository || github.event.pull_request.user.login == 'dependabot[bot]')) && 'ubuntu-latest' || fromJSON('["self-hosted","truecopy-action-exec"]') }}
+    timeout-minutes: 10
+    steps:
+      - uses: askalf/ci/actions/checkout-with-retry@3a67cd68a229a72aafad50c78cdb6b44259b7605 # main 2026-12-21, askalf/ci#322
+        with:
+          persist-credentials: false
+      # Runs both steps' scripts from action.yml with inputs that hold a line
+      # break and a command, and reads the error lines they print.
+      - run: node test/escaped-errors.test.mjs
+
   install-read-only-global-prefix:
     name: "install: works when the global npm prefix is not writable"
     # Our own code (pushes, same-repo PRs, schedules, dispatches) runs on truecopy-action-exec, the

@@ -135,6 +135,17 @@ runs:
       run: |
         set -uo pipefail
 
+        # An input as it goes into a ::error:: line: escaped the way the runner
+        # reads it back, so a line break in it cannot start another command.
+        # xpg_echo off, or echo makes a line break of a backslash and an n.
+        shopt -u xpg_echo
+        esc() {
+          local s=$1 pct='%' cr=$'\r' nl=$'\n'
+          s=${s//$pct/%25}
+          s=${s//$cr/%0D}
+          printf '%s' "${s//$nl/%0A}"
+        }
+
         if ! command -v node >/dev/null 2>&1; then
           echo "::error::node not found on this runner — add an actions/setup-node step (node-version >= 20) before this action"
           exit 1
@@ -194,7 +205,7 @@ runs:
               exit 1
             fi
           else
-            echo "::notice::no release tarball for v${ver} (assets start at v0.9.0) — falling back to a git install"
+            echo "::notice::no release tarball for v$(esc "$ver") (assets start at v0.9.0), falling back to a git install"
           fi
         fi
 
@@ -202,12 +213,12 @@ runs:
           if [ "$npm_major" -ge 12 ]; then
             echo "::warning::npm ${npm_major} blocks git dependencies by default; retrying with --allow-git. Pin truecopy-ref to a release tag >= v0.9.0 to install from the signed tarball instead."
             if ! npm install --prefix "$prefix" --allow-git --no-fund --no-audit "github:askalf/truecopy#${TRUECOPY_REF}"; then
-              echo "::error::git install of '${TRUECOPY_REF}' failed under npm ${npm_major}, which blocks git dependencies. Set truecopy-ref to a release tag >= v0.9.0 (e.g. v0.10.0) so the action installs from the signed release tarball."
+              echo "::error::git install of '$(esc "$TRUECOPY_REF")' failed under npm ${npm_major}, which blocks git dependencies. Set truecopy-ref to a release tag >= v0.9.0 (e.g. v0.10.0) so the action installs from the signed release tarball."
               exit 1
             fi
           else
             if ! npm install --prefix "$prefix" --no-fund --no-audit "github:askalf/truecopy#${TRUECOPY_REF}"; then
-              echo "::error::git install of '${TRUECOPY_REF}' failed"
+              echo "::error::git install of '$(esc "$TRUECOPY_REF")' failed"
               exit 1
             fi
           fi
@@ -243,13 +254,24 @@ runs:
         TRUECOPY_VERSION: ${{ steps.install.outputs.version }}
         TRUECOPY_BIN: ${{ steps.install.outputs.bin }}
       run: |
+        # An input as it goes into a ::error:: line: escaped the way the runner
+        # reads it back, so a line break in it cannot start another command.
+        # xpg_echo off, or echo makes a line break of a backslash and an n.
+        shopt -u xpg_echo
+        esc() {
+          local s=$1 pct='%' cr=$'\r' nl=$'\n'
+          s=${s//$pct/%25}
+          s=${s//$cr/%0D}
+          printf '%s' "${s//$nl/%0A}"
+        }
+
         # Anything but true or false would leave the live check off without a
         # word. An omitted input arrives as 'false', so an empty value is an
         # expression that resolved to nothing, such as an unset variable.
         for value in "$TRUECOPY_MCP" "$TRUECOPY_MCP_STRICT"; do
           case "$value" in
             true|false) ;;
-            *) echo "::error::'mcp' and 'mcp-strict' take true or false (got '${value}')"; exit 2 ;;
+            *) echo "::error::'mcp' and 'mcp-strict' take true or false (got '$(esc "$value")')"; exit 2 ;;
           esac
         done
 
@@ -258,7 +280,7 @@ runs:
         # server, which would read as a live check that passed.
         if [ "$TRUECOPY_MCP" = "true" ]; then
           if [ "$TRUECOPY_CMD" != "verify" ]; then
-            echo "::error::'mcp' goes with command 'verify' (got '$TRUECOPY_CMD')"
+            echo "::error::'mcp' goes with command 'verify' (got '$(esc "$TRUECOPY_CMD")')"
             exit 2
           fi
           if ! node -e '
@@ -298,7 +320,7 @@ runs:
             if [ -n "$TRUECOPY_MARKETPLACE" ]; then args+=(--marketplace "$TRUECOPY_MARKETPLACE"); fi
             ;;
           *)
-            echo "::error::unknown command '$TRUECOPY_CMD' — use 'verify' or 'scan'"
+            echo "::error::unknown command '$(esc "$TRUECOPY_CMD")': use 'verify' or 'scan'"
             exit 2
             ;;
         esac
