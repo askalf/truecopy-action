@@ -6,6 +6,8 @@ an airtight supply chain.
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-26
+
 ### Fixed
 - **An input with a line break cannot issue workflow commands.** When the
   action refuses `mcp`, `mcp-strict`, `command` or `truecopy-ref`, its error
